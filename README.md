@@ -4,6 +4,110 @@ Este projeto implementa uma plataforma de seguros baseada em microserviços util
 
 ## 🏗️ Arquitetura
 
+### Diagrama da Arquitetura
+
+```mermaid
+graph TB
+    subgraph "Cliente"
+        UI[Swagger UI / Postman / cURL]
+    end
+
+    subgraph "PropostaService - :5001"
+        subgraph "Hexagonal Architecture"
+            PA_API[🌐 Proposta API<br/>Controllers]
+            PA_APP[📋 Application<br/>Use Cases / Handlers]
+            PA_DOM[🏛️ Domain<br/>Entities / Business Rules]
+            PA_INFRA[🔧 Infrastructure<br/>Data Access / External]
+        end
+        PA_DB[(🗄️ PostgreSQL<br/>proposta_db<br/>:5434)]
+    end
+
+    subgraph "ContratacaoService - :5002"
+        subgraph "Hexagonal Architecture "
+            CA_API[🌐 Contratacao API<br/>Controllers]
+            CA_APP[📋 Application<br/>Use Cases / Handlers]
+            CA_DOM[🏛️ Domain<br/>Entities / Business Rules]
+            CA_INFRA[🔧 Infrastructure<br/>Data Access / External]
+        end
+        CA_DB[(🗄️ PostgreSQL<br/>contratacao_db<br/>:5433)]
+    end
+
+    subgraph "Docker Infrastructure"
+        LB_P[🐳 Liquibase<br/>PropostaService<br/>Migrations]
+        LB_C[🐳 Liquibase<br/>ContratacaoService<br/>Migrations]
+    end
+
+    %% External connections
+    UI -->|HTTP Requests| PA_API
+    UI -->|HTTP Requests| CA_API
+
+    %% PropostaService internal flow
+    PA_API --> PA_APP
+    PA_APP --> PA_DOM
+    PA_APP --> PA_INFRA
+    PA_INFRA --> PA_DB
+
+    %% ContratacaoService internal flow
+    CA_API --> CA_APP
+    CA_APP --> CA_DOM
+    CA_APP --> CA_INFRA
+    CA_INFRA --> CA_DB
+
+    %% Service-to-service communication
+    CA_INFRA -.->|HTTP GET<br/>localhost:5001<br/>Validate Proposal| PA_API
+
+    %% Database migrations
+    LB_P --> PA_DB
+    LB_C --> CA_DB
+
+    %% Styling
+    classDef apiLayer fill:#e1f5fe
+    classDef appLayer fill:#f3e5f5
+    classDef domainLayer fill:#fff3e0
+    classDef infraLayer fill:#e8f5e8
+    classDef database fill:#fce4ec
+    classDef external fill:#f1f8e9
+
+    class PA_API,CA_API apiLayer
+    class PA_APP,CA_APP appLayer
+    class PA_DOM,CA_DOM domainLayer
+    class PA_INFRA,CA_INFRA infraLayer
+    class PA_DB,CA_DB database
+    class UI,LB_P,LB_C external
+```
+
+### Fluxo de Comunicação Entre Serviços
+
+```mermaid
+sequenceDiagram
+    participant Client as 👤 Cliente
+    participant ContAPI as 🔵 ContratacaoService<br/>:5002
+    participant PropAPI as 🟢 PropostaService<br/>:5001
+    participant ContDB as 🗄️ contratacao_db
+    participant PropDB as 🗄️ proposta_db
+
+    Note over Client,PropDB: Fluxo de Criação de Contratação
+
+    Client->>ContAPI: POST /v1/Contratacoes/Criar<br/>{propostaId, valorPremio, ...}
+
+    ContAPI->>PropAPI: GET /v1/Propostas/Obter/{id}<br/>localhost:5001
+    PropAPI->>PropDB: SELECT * FROM propostas WHERE id = ?
+    PropDB-->>PropAPI: Proposta Data
+    PropAPI-->>ContAPI: 200: {status: "Aprovada", ...}
+
+    alt Proposta Aprovada
+        ContAPI->>ContDB: INSERT INTO contratacoes
+        ContDB-->>ContAPI: Contratação Criada
+        ContAPI-->>Client: 201: Contratação criada com sucesso
+    else Proposta Não Aprovada
+        ContAPI-->>Client: 400: "Apenas propostas aprovadas podem ser contratadas"
+    else Proposta Já Contratada
+        ContAPI->>ContDB: SELECT * FROM contratacoes WHERE proposta_id = ?
+        ContDB-->>ContAPI: Contratação Existente
+        ContAPI-->>Client: 400: "Já existe uma contratação para esta proposta"
+    end
+```
+
 O sistema é dividido em dois microserviços principais:
 
 ### PropostaService
@@ -76,71 +180,99 @@ DesafioINDT/
 - Docker
 - Docker Compose
 
-### Executar todo o sistema
+### ⚠️ Importante: Configuração de Rede
+Os serviços estão configurados com `network_mode: host` para comunicação direta via `localhost`. Execute cada serviço em seu próprio diretório:
+
+### Executar serviços individualmente (Método Atual)
 ```bash
 # Clonar o repositório
 git clone <repository-url>
 cd DesafioINDT
 
-# Iniciar todos os serviços
-docker-compose up -d
-
-# Verificar logs
-docker-compose logs -f
-```
-
-### Executar serviços individualmente
-```bash
-# PropostaService
+# 1. Iniciar PropostaService primeiro
 cd PropostaService
 docker-compose up -d
 
-# ContratacaoService
-cd ContratacaoService
+# 2. Iniciar ContratacaoService
+cd ../ContratacaoService
+docker-compose up -d
+
+# Verificar se ambos estão rodando
+curl http://localhost:5001/Health
+curl http://localhost:5002/Health
+```
+
+### ⚠️ Docker Compose da Raiz (Alternativo)
+```bash
+# Parar serviços individuais primeiro
+cd PropostaService && docker-compose down
+cd ../ContratacaoService && docker-compose down
+
+# Executar da raiz (requer ajuste de portas)
+cd ..
 docker-compose up -d
 ```
 
 ### Parar os serviços
 ```bash
-# Parar todos os serviços
+# Parar PropostaService
+cd PropostaService
 docker-compose down
 
-# Parar e remover volumes (dados do banco)
+# Parar ContratacaoService
+cd ../ContratacaoService
+docker-compose down
+
+# Remover volumes (dados do banco) se necessário
 docker-compose down -v
 ```
 
 ## 🌐 Endpoints das APIs
 
 ### PropostaService - http://localhost:5001
-- **Swagger UI**: http://localhost:5001/swagger
-- **GET** `/api/propostas` - Listar propostas
-- **POST** `/api/propostas` - Criar nova proposta
-- **GET** `/api/propostas/{id}` - Obter proposta por ID
-- **PUT** `/api/propostas/{id}/status` - Atualizar status da proposta
+- **🔗 Swagger UI**: [http://localhost:5001/swagger](http://localhost:5001/swagger)
+- **📊 Health Check**: [http://localhost:5001/Health](http://localhost:5001/Health)
+- **GET** `/v1/Propostas/Obter` - Listar todas as propostas
+- **GET** `/v1/Propostas/Obter/{id}` - Obter proposta por ID
+- **POST** `/v1/Propostas/Criar` - Criar nova proposta
+- **PUT** `/v1/Propostas/Atualizar/{id}/status` - Atualizar status da proposta
 
 ### ContratacaoService - http://localhost:5002
-- **Swagger UI**: http://localhost:5002/swagger
-- **GET** `/api/contratacoes` - Listar contratações
-- **POST** `/api/contratacoes` - Contratar proposta aprovada
-- **GET** `/api/contratacoes/{id}` - Obter contratação por ID
+- **🔗 Swagger UI**: [http://localhost:5002/swagger](http://localhost:5002/swagger)
+- **📊 Health Check**: [http://localhost:5002/Health](http://localhost:5002/Health)
+- **GET** `/v1/Contratacoes/Obter` - Listar todas as contratações
+- **GET** `/v1/Contratacoes/Obter/{id}` - Obter contratação por ID
+- **POST** `/v1/Contratacoes/Criar` - Contratar proposta aprovada
 
-## 💾 Banco de Dados
+### 🔄 Comunicação Entre Serviços
+O ContratacaoService comunica-se com o PropostaService via:
+- **URL Interna**: `http://localhost:5001/v1/Propostas/Obter/{id}`
+- **Validação**: Apenas propostas com status "Aprovada" podem ser contratadas
 
-### PropostaService Database (Porta 5432)
-```
-Host: localhost
-Database: proposta_db
-Username: proposta_user
-Password: proposta_pass
-```
+## 💾 Configuração dos Bancos de Dados
 
-### ContratacaoService Database (Porta 5433)
-```
-Host: localhost
-Database: contratacao_db
-Username: contratacao_user
-Password: contratacao_pass
-```
+### PropostaService Database
+- **Host**: localhost
+- **Porta**: 5434
+- **Database**: proposta_db
+- **Username**: proposta_user
+- **Password**: proposta_pass
+- **Connection String**: `Host=localhost:5434;Database=proposta_db;Username=proposta_user;Password=proposta_pass`
+
+### ContratacaoService Database
+- **Host**: localhost
+- **Porta**: 5433
+- **Database**: contratacao_db
+- **Username**: contratacao_user
+- **Password**: contratacao_pass
+- **Connection String**: `Host=localhost:5433;Database=contratacao_db;Username=contratacao_user;Password=contratacao_pass`
+
+### 🔧 Configuração de Rede
+- **Modo de Rede**: `network_mode: host`
+- **Comunicação**: Serviços comunicam-se via `localhost`
+- **PropostaService API**: `http://localhost:5001`
+- **ContratacaoService API**: `http://localhost:5002`
+- **Bancos PostgreSQL**: Expostos diretamente nas portas do host
 
 ## 🔄 Desenvolvimento Local (sem Docker)
 
@@ -216,35 +348,48 @@ dotnet test --collect:"XPlat Code Coverage"
 
 ## 🚦 Status dos Serviços
 
-Após iniciar com Docker Compose, você pode verificar:
-
+### Verificação de Status
 ```bash
-# Status dos containers
-docker-compose ps
+# Health check das APIs
+curl http://localhost:5001/Health
+curl http://localhost:5002/Health
+
+# Status dos containers individuais
+cd PropostaService && docker-compose ps
+cd ../ContratacaoService && docker-compose ps
 
 # Logs dos serviços
-docker-compose logs proposta-api
-docker-compose logs contratacao-api
-
-# Health check das APIs
-curl http://localhost:5001/health
-curl http://localhost:5002/health
+cd PropostaService && docker-compose logs proposta-api
+cd ../ContratacaoService && docker-compose logs contratacao-api
 ```
+
+### 🧪 Teste de Comunicação Entre Serviços
+```bash
+# 1. Listar propostas disponíveis
+curl http://localhost:5001/v1/Propostas/Obter
+
+# 2. Tentar criar contratação (deve validar status da proposta)
+curl -X POST http://localhost:5002/v1/Contratacoes/Criar \
+  -H "Content-Type: application/json" \
+  -d '{
+    "propostaId": "550e8400-e29b-41d4-a716-446655440001",
+    "valorPremio": 5000.00,
+    "dataInicioVigencia": "2025-10-01T00:00:00Z",
+    "dataFimVigencia": "2026-10-01T23:59:59Z"
+  }'
+
+# 3. Listar contratações criadas
+curl http://localhost:5002/v1/Contratacoes/Obter
+```
+
+### 📊 Monitoramento
+- **PropostaService**: ✅ Roda na porta 5001
+- **ContratacaoService**: ✅ Roda na porta 5002
+- **Comunicação**: ✅ Via localhost (universal)
+- **Bancos**: ✅ PostgreSQL nas portas 5434 e 5433
 
 ## 📝 Licença
 
 Este projeto foi desenvolvido como parte do teste técnico INDT.
 
-## 🤝 Contribuição
-
-Para contribuir com o projeto:
-
-1. Fork o repositório
-2. Crie uma branch para sua feature (`git checkout -b feature/AmazingFeature`)
-3. Commit suas mudanças (`git commit -m 'Add some AmazingFeature'`)
-4. Push para a branch (`git push origin feature/AmazingFeature`)
-5. Abra um Pull Request
-
 ---
-
-**Desenvolvido com ❤️ utilizando .NET 8 e Arquitetura Hexagonal**
