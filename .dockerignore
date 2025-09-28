@@ -1,0 +1,39 @@
+# Ignore .git directory
+.git
+
+# Ignore VS files
+.vs/
+.vscode/
+
+# Ignore build outputs
+bin/
+obj/
+
+# Publish directory (não ignorar)
+# Apenas arquivos dentro de publish serão copiados
+# publish/
+
+# Ignore user-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Ignore IDE specific files
+.idea/
+*.swp
+*.swo
+
+# Ignore local settings
+appsettings.Development.json
+appsettings.Local.json
+
+# Ignore logs
+*.log
+
+# Ignore temp files
+*.tmp
+*.temp
+
+# Ignore node modules (se houver)
+node_modules/

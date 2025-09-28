@@ -1,0 +1,64 @@
+services:
+  # PostgreSQL ContratacaoService database
+  postgres-contratacao:
+    image: postgres:15-alpine
+    container_name: postgres-contratacao
+    environment:
+      POSTGRES_DB: contratacao_db
+      POSTGRES_USER: contratacao_user
+      POSTGRES_PASSWORD: contratacao_pass
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_contratacao_data:/var/lib/postgresql/data
+    networks:
+      - contratacao-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U contratacao_user -d contratacao_db"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Liquibase ContratacaoService migrations
+  liquibase-contratacao:
+    image: liquibase/liquibase:4.24
+    container_name: liquibase-contratacao
+    depends_on:
+      postgres-contratacao:
+        condition: service_healthy
+    volumes:
+      - ./database:/liquibase/changelog
+    command:
+      - --changelog-file=master.yaml
+      - --driver=org.postgresql.Driver
+      - --url=jdbc:postgresql://postgres-contratacao:5432/contratacao_db
+      - --username=contratacao_user
+      - --password=contratacao_pass
+      - update
+    networks:
+      - contratacao-network
+
+  # ContratacaoService API
+  contratacao-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: contratacao-api
+    depends_on:
+      postgres-contratacao:
+        condition: service_healthy
+      liquibase-contratacao:
+        condition: service_completed_successfully
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Host=localhost:5433;Database=contratacao_db;Username=contratacao_user;Password=contratacao_pass
+      - PropostaService__BaseUrl=http://localhost:5001
+      - ASPNETCORE_URLS=http://+:5002
+    network_mode: host
+
+volumes:
+  postgres_contratacao_data:
+
+networks:
+  contratacao-network:
+    driver: bridge

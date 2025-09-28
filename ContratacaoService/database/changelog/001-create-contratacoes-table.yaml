@@ -1,0 +1,61 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-contratacoes-table
+      author: sistema
+      comment: "Criar tabela de contratações"
+      changes:
+        - createTable:
+            tableName: contratacoes
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: proposta_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: numero_contrato
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: data_contratacao
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: valor_premio
+                  type: DECIMAL(15,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status_contrato
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: data_inicio_vigencia
+                  type: DATE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: data_fim_vigencia
+                  type: DATE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: data_criacao
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: data_atualizacao
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false

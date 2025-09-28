@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-create-proposta-id-index
+      author: sistema
+      comment: "Criar índice na proposta_id"
+      changes:
+        - createIndex:
+            indexName: idx_contratacoes_proposta_id
+            tableName: contratacoes
+            columns:
+              - column:
+                  name: proposta_id
+
+  - changeSet:
+      id: 003-create-numero-contrato-index
+      author: sistema
+      comment: "Criar índice no número do contrato"
+      changes:
+        - createIndex:
+            indexName: idx_contratacoes_numero_contrato
+            tableName: contratacoes
+            columns:
+              - column:
+                  name: numero_contrato
+
+  - changeSet:
+      id: 004-create-status-index
+      author: sistema
+      comment: "Criar índice no status do contrato"
+      changes:
+        - createIndex:
+            indexName: idx_contratacoes_status
+            tableName: contratacoes
+            columns:
+              - column:
+                  name: status_contrato

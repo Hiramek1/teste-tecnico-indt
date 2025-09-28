@@ -1,0 +1,141 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-insert-seed-propostas
+      author: system
+      comment: Insert seed data for propostas table
+      changes:
+        - insert:
+            tableName: propostas
+            columns:
+              - column:
+                  name: id
+                  value: '550e8400-e29b-41d4-a716-446655440001'
+              - column:
+                  name: nome_segurado
+                  value: 'João Silva Santos'
+              - column:
+                  name: cpf_segurado
+                  value: '12345678901'
+              - column:
+                  name: valor_seguro
+                  value: 50000.00
+              - column:
+                  name: tipo_seguro
+                  value: 'Vida'
+              - column:
+                  name: status
+                  value: 'Aprovada'
+              - column:
+                  name: data_criacao
+                  value: NOW()
+              - column:
+                  name: data_atualizacao
+                  value: NOW()
+        - insert:
+            tableName: propostas
+            columns:
+              - column:
+                  name: id
+                  value: '550e8400-e29b-41d4-a716-446655440002'
+              - column:
+                  name: nome_segurado
+                  value: 'Maria Oliveira Costa'
+              - column:
+                  name: cpf_segurado
+                  value: '98765432109'
+              - column:
+                  name: valor_seguro
+                  value: 75000.00
+              - column:
+                  name: tipo_seguro
+                  value: 'Auto'
+              - column:
+                  name: status
+                  value: 'EmAnalise'
+              - column:
+                  name: data_criacao
+                  value: NOW()
+              - column:
+                  name: data_atualizacao
+                  value: NOW()
+        - insert:
+            tableName: propostas
+            columns:
+              - column:
+                  name: id
+                  value: '550e8400-e29b-41d4-a716-446655440003'
+              - column:
+                  name: nome_segurado
+                  value: 'Carlos Eduardo Lima'
+              - column:
+                  name: cpf_segurado
+                  value: '11122233344'
+              - column:
+                  name: valor_seguro
+                  value: 30000.00
+              - column:
+                  name: tipo_seguro
+                  value: 'Residencial'
+              - column:
+                  name: status
+                  value: 'Rejeitada'
+              - column:
+                  name: data_criacao
+                  value: NOW()
+              - column:
+                  name: data_atualizacao
+                  value: NOW()
+        - insert:
+            tableName: propostas
+            columns:
+              - column:
+                  name: id
+                  value: '550e8400-e29b-41d4-a716-446655440004'
+              - column:
+                  name: nome_segurado
+                  value: 'Ana Paula Ferreira'
+              - column:
+                  name: cpf_segurado
+                  value: '55566677788'
+              - column:
+                  name: valor_seguro
+                  value: 120000.00
+              - column:
+                  name: tipo_seguro
+                  value: 'Vida'
+              - column:
+                  name: status
+                  value: 'Aprovada'
+              - column:
+                  name: data_criacao
+                  value: NOW()
+              - column:
+                  name: data_atualizacao
+                  value: NOW()
+        - insert:
+            tableName: propostas
+            columns:
+              - column:
+                  name: id
+                  value: '550e8400-e29b-41d4-a716-446655440005'
+              - column:
+                  name: nome_segurado
+                  value: 'Pedro Henrique Alves'
+              - column:
+                  name: cpf_segurado
+                  value: '99988877766'
+              - column:
+                  name: valor_seguro
+                  value: 85000.00
+              - column:
+                  name: tipo_seguro
+                  value: 'Auto'
+              - column:
+                  name: status
+                  value: 'EmAnalise'
+              - column:
+                  name: data_criacao
+                  value: NOW()
+              - column:
+                  name: data_atualizacao
+                  value: NOW()

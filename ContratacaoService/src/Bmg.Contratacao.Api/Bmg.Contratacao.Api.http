@@ -1,0 +1,6 @@
+@Bmg.Contratacao.Api_HostAddress = http://localhost:5147
+
+GET {{Bmg.Contratacao.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

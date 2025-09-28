@@ -1,0 +1,63 @@
+services:
+  # PostgreSQL PropostaService database
+  postgres-proposta:
+    image: postgres:15-alpine
+    container_name: postgres-proposta
+    environment:
+      POSTGRES_DB: proposta_db
+      POSTGRES_USER: proposta_user
+      POSTGRES_PASSWORD: proposta_pass
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_proposta_data:/var/lib/postgresql/data
+    networks:
+      - proposta-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U proposta_user -d proposta_db"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Liquibase PropostaService migrations
+  liquibase-proposta:
+    image: liquibase/liquibase:4.24
+    container_name: liquibase-proposta
+    depends_on:
+      postgres-proposta:
+        condition: service_healthy
+    volumes:
+      - ./database:/liquibase/changelog
+    command:
+      - --changelog-file=master.yaml
+      - --driver=org.postgresql.Driver
+      - --url=jdbc:postgresql://postgres-proposta:5432/proposta_db
+      - --username=proposta_user
+      - --password=proposta_pass
+      - update
+    networks:
+      - proposta-network
+
+  # PropostaService API
+  proposta-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: proposta-api
+    depends_on:
+      postgres-proposta:
+        condition: service_healthy
+      liquibase-proposta:
+        condition: service_completed_successfully
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Host=localhost:5434;Database=proposta_db;Username=proposta_user;Password=proposta_pass
+      - ASPNETCORE_URLS=http://+:5001
+    network_mode: host
+
+volumes:
+  postgres_proposta_data:
+
+networks:
+  proposta-network:
+    driver: bridge

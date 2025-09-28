@@ -1,0 +1,10 @@
+databaseChangeLog:
+  - include:
+      file: changelog/001-create-propostas-table.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changelog/002-create-indexes.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changelog/003-insert-seed-data.yaml
+      relativeToChangelogFile: true

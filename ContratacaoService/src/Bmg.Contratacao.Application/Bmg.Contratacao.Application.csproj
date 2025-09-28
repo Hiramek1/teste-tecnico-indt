@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" Version="11.9.2" />
+    <PackageReference Include="MediatR" Version="12.4.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Bmg.Contratacao.Domain\Bmg.Contratacao.Domain.csproj" />
+    <ProjectReference Include="..\Bmg.Contratacao.CrossCutting\Bmg.Contratacao.CrossCutting.csproj" />
+  </ItemGroup>
+
+</Project>
