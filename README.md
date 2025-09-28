@@ -144,7 +144,6 @@ Responsável por:
 
 ```
 DesafioINDT/
-├── docker-compose.yml                          # Orquestração principal
 ├── PropostaService/
 │   ├── docker-compose.yml                      # Compose do PropostaService
 │   ├── database/
@@ -171,19 +170,18 @@ DesafioINDT/
 │   │   └── Bmg.Contratacao.CrossCutting/       # Cross-cutting Concerns
 │   └── tests/
 │       └── Bmg.Contratacao.UnitTests/          # Testes Unitários
-└── CLAUDE.md                                   # Documentação para Claude Code
 ```
 
 ## 🐳 Execução com Docker (Recomendado)
 
 ### Pré-requisitos
-- Docker
-- Docker Compose
+- WSL2 ou Docker Desktop (Windows)
+- Docker Compose (Linux)
 
 ### ⚠️ Importante: Configuração de Rede
 Os serviços estão configurados com `network_mode: host` para comunicação direta via `localhost`. Execute cada serviço em seu próprio diretório:
 
-### Executar serviços individualmente (Método Atual)
+### Executar serviços individualmente
 ```bash
 # Clonar o repositório
 git clone <repository-url>
@@ -200,17 +198,6 @@ docker-compose up -d
 # Verificar se ambos estão rodando
 curl http://localhost:5001/Health
 curl http://localhost:5002/Health
-```
-
-### ⚠️ Docker Compose da Raiz (Alternativo)
-```bash
-# Parar serviços individuais primeiro
-cd PropostaService && docker-compose down
-cd ../ContratacaoService && docker-compose down
-
-# Executar da raiz (requer ajuste de portas)
-cd ..
-docker-compose up -d
 ```
 
 ### Parar os serviços
