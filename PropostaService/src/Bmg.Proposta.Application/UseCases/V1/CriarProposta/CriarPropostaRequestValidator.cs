@@ -1,4 +1,5 @@
 using Bmg.Proposta.CrossCutting.Validator;
+using Bmg.Proposta.Domain.Enums;
 using FluentValidation;
 
 namespace Bmg.Proposta.Application.UseCases.V1.CriarProposta;
@@ -20,8 +21,7 @@ public class CriarPropostaRequestValidator : CustomValidatorBase<CriarPropostaRe
             .GreaterThan(0).WithMessage("Valor do seguro deve ser maior que zero");
 
         RuleFor(x => x.TipoSeguro)
-            .NotNullOrEmpty("Tipo de seguro é obrigatório")
-            .Must(BeValidTipoSeguro).WithMessage("Tipo de seguro inválido. Valores aceitos: Vida, Residencial, Automotivo");
+            .Must(BeValidTipoSeguro).WithMessage("Tipo de seguro inválido. Valores aceitos: Vida (1), Auto (2), Residencial (3), Empresarial (4), Viagem (5)");
     }
 
     private static bool BeValidCpf(string cpf)
@@ -60,9 +60,8 @@ public class CriarPropostaRequestValidator : CustomValidatorBase<CriarPropostaRe
         return int.Parse(cpfLimpo[10].ToString()) == segundoDigito;
     }
 
-    private static bool BeValidTipoSeguro(string tipoSeguro)
+    private static bool BeValidTipoSeguro(int tipoSeguro)
     {
-        var tiposValidos = new[] { "Vida", "Residencial", "Automotivo" };
-        return tiposValidos.Contains(tipoSeguro, StringComparer.OrdinalIgnoreCase);
+        return Enum.IsDefined(typeof(TipoSeguro), tipoSeguro);
     }
 }

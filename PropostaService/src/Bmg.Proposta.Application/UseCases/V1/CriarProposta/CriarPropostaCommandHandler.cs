@@ -11,8 +11,7 @@ public class CriarPropostaCommandHandler(IPropostaRepository propostaRepository)
 
     public async Task<PropostaResponse> Handle(CriarPropostaCommand request, CancellationToken cancellationToken)
     {
-        if (!Enum.TryParse<TipoSeguro>(request.TipoSeguro, out var tipoSeguro))
-            throw new ArgumentException($"Tipo de seguro inválido: {request.TipoSeguro}");
+        var tipoSeguro = (TipoSeguro)request.TipoSeguro;
 
         var proposta = new PropostaEntity(
             request.NomeSegurado,

@@ -1,4 +1,5 @@
 using Bmg.Proposta.CrossCutting.Validator;
+using Bmg.Proposta.Domain.Enums;
 using FluentValidation;
 
 namespace Bmg.Proposta.Application.UseCases.V1.AlterarStatusProposta;
@@ -14,7 +15,6 @@ public class AlterarStatusPropostaRequestValidator : CustomValidatorBase<Alterar
 
     private static bool BeValidStatus(int status)
     {
-        var statusValidos = new[] { 1, 2, 3 };
-        return statusValidos.Contains(status);
+        return Enum.IsDefined(typeof(StatusProposta), status);
     }
 }

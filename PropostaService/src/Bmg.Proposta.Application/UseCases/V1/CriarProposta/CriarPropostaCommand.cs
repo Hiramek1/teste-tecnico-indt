@@ -8,5 +8,5 @@ public class CriarPropostaCommand : IRequest<PropostaResponse>
     public string NomeSegurado { get; set; } = string.Empty;
     public string CpfSegurado { get; set; } = string.Empty;
     public decimal ValorSeguro { get; set; }
-    public string TipoSeguro { get; set; } = string.Empty;
+    public int TipoSeguro { get; set; }
 }

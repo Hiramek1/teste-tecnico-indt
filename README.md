@@ -355,7 +355,17 @@ cd ../ContratacaoService && docker-compose logs contratacao-api
 # 1. Listar propostas disponíveis
 curl http://localhost:5001/v1/Propostas/Obter
 
-# 2. Tentar criar contratação (deve validar status da proposta)
+# 2. Criar uma nova proposta
+curl -X POST http://localhost:5001/v1/Propostas/Criar \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nomeSegurado": "Maria Silva",
+    "cpfSegurado": "12345678901",
+    "valorSeguro": 75000,
+    "tipoSeguro": 1
+  }'
+
+# 3. Tentar criar contratação (deve validar status da proposta)
 curl -X POST http://localhost:5002/v1/Contratacoes/Criar \
   -H "Content-Type: application/json" \
   -d '{
@@ -365,7 +375,7 @@ curl -X POST http://localhost:5002/v1/Contratacoes/Criar \
     "dataFimVigencia": "2026-10-01T23:59:59Z"
   }'
 
-# 3. Listar contratações criadas
+# 4. Listar contratações criadas
 curl http://localhost:5002/v1/Contratacoes/Obter
 ```
 
@@ -374,6 +384,102 @@ curl http://localhost:5002/v1/Contratacoes/Obter
 - **ContratacaoService**: ✅ Roda na porta 5002
 - **Comunicação**: ✅ Via localhost (universal)
 - **Bancos**: ✅ PostgreSQL nas portas 5434 e 5433
+
+## 🚨 Tratamento de Erros
+
+### Middleware Customizado de Erros
+O sistema utiliza um middleware customizado que retorna erros em formato JSON estruturado, facilitando o debugging e a integração.
+
+### Tipos de Erro
+
+#### 1. **Erro de Validação (ValidationError)**
+```json
+{
+  "statusCode": 400,
+  "message": "Nome do segurado é obrigatório",
+  "details": "Erro de validação de parâmetros obrigatórios",
+  "type": "ValidationError",
+  "timestamp": "2025-09-28T14:30:00.000Z"
+}
+```
+
+#### 2. **Erro de Regra de Negócio (BusinessRuleError)**
+```json
+{
+  "statusCode": 400,
+  "message": "Apenas propostas aprovadas podem ser contratadas",
+  "details": "Operação inválida",
+  "type": "BusinessRuleError",
+  "timestamp": "2025-09-28T14:30:00.000Z"
+}
+```
+
+#### 3. **Erro de Comunicação Externa (ExternalServiceError)**
+```json
+{
+  "statusCode": 503,
+  "message": "Erro de comunicação com serviço externo",
+  "details": "Name or service not known (localhost:5001)",
+  "type": "ExternalServiceError",
+  "timestamp": "2025-09-28T14:30:00.000Z"
+}
+```
+
+#### 4. **Erro de Validação Múltipla (FluentValidation)**
+```json
+{
+  "statusCode": 400,
+  "message": "Nome do segurado é obrigatório; CPF inválido",
+  "details": "Erro de validação do FluentValidation",
+  "type": "ValidationError",
+  "validationErrors": [
+    {"field": "NomeSegurado", "message": "Nome do segurado é obrigatório"},
+    {"field": "CpfSegurado", "message": "CPF inválido"}
+  ],
+  "timestamp": "2025-09-28T14:30:00.000Z"
+}
+```
+
+### Exemplos de Teste de Erros
+
+#### Testar Erro de Validação
+```bash
+# Request inválido (sem nome)
+curl -X POST http://localhost:5001/v1/Propostas/Criar \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nomeSegurado": "",
+    "cpfSegurado": "12345678901",
+    "valorSeguro": 50000,
+    "tipoSeguro": 1
+  }'
+```
+
+#### Testar Erro de Regra de Negócio
+```bash
+# Tentar contratar proposta não aprovada
+curl -X POST http://localhost:5002/v1/Contratacoes/Criar \
+  -H "Content-Type: application/json" \
+  -d '{
+    "propostaId": "550e8400-e29b-41d4-a716-446655440002",
+    "valorPremio": 5000.00,
+    "dataInicioVigencia": "2025-10-01T00:00:00Z",
+    "dataFimVigencia": "2026-10-01T23:59:59Z"
+  }'
+```
+
+#### Testar Erro de Validação de Data
+```bash
+# Data de fim anterior à data de início
+curl -X POST http://localhost:5002/v1/Contratacoes/Criar \
+  -H "Content-Type: application/json" \
+  -d '{
+    "propostaId": "550e8400-e29b-41d4-a716-446655440001",
+    "valorPremio": 5000.00,
+    "dataInicioVigencia": "2025-10-01T00:00:00Z",
+    "dataFimVigencia": "2025-09-01T23:59:59Z"
+  }'
+```
 
 ## 📝 Licença
 

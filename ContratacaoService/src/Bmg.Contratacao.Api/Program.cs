@@ -1,5 +1,6 @@
 using Bmg.Contratacao.Infra.Config;
 using Bmg.Contratacao.Infra.Data.Setup;
+using Bmg.Contratacao.Api.Middleware;
 using Microsoft.EntityFrameworkCore;
 using FluentValidation;
 
@@ -56,6 +57,9 @@ builder.Logging.AddDebug();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline
+// Add custom error handling middleware first
+app.UseMiddleware<ErrorHandlingMiddleware>();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -85,8 +89,5 @@ app.UseCors("AllowAll");
 app.UseRouting();
 app.UseAuthorization();
 app.MapControllers();
-
-// Configure global exception handling
-app.UseExceptionHandler("/error");
 
 app.Run();
