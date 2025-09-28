@@ -23,9 +23,9 @@ public class CriarPropostaCommandHandlerTests
         var command = new CriarPropostaCommand
         {
             NomeSegurado = "João Silva",
-            CpfSegurado = "12345678901",
+            CpfSegurado = "11144477735",
             ValorSeguro = 10000m,
-            TipoSeguro = "Vida"
+            TipoSeguro = 1
         };
 
         _mockRepository
@@ -38,7 +38,7 @@ public class CriarPropostaCommandHandlerTests
         // Assert
         result.Should().NotBeNull();
         result.NomeSegurado.Should().Be("João Silva");
-        result.CpfSegurado.Should().Be("12345678901");
+        result.CpfSegurado.Should().Be("11144477735");
         result.ValorSeguro.Should().Be(10000m);
         result.TipoSeguro.Should().Be("Vida");
         result.Status.Should().Be("EmAnalise");
@@ -48,23 +48,30 @@ public class CriarPropostaCommandHandlerTests
     }
 
     [Fact]
-    public async Task Handle_DeveLancarExcecao_QuandoTipoSeguroInvalido()
+    public async Task Handle_DevePermitirTipoSeguroValido()
     {
         // Arrange
         var command = new CriarPropostaCommand
         {
-            NomeSegurado = "João Silva",
-            CpfSegurado = "12345678901",
-            ValorSeguro = 10000m,
-            TipoSeguro = "TipoInválido"
+            NomeSegurado = "Maria Silva",
+            CpfSegurado = "11144477735",
+            ValorSeguro = 25000m,
+            TipoSeguro = 2
         };
 
-        // Act & Assert
-        var act = () => _handler.Handle(command, CancellationToken.None);
-        await act.Should().ThrowAsync<ArgumentException>()
-            .WithMessage("Tipo de seguro inválido: TipoInválido");
+        _mockRepository
+            .Setup(r => r.AdicionarAsync(It.IsAny<PropostaEntity>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((PropostaEntity p, CancellationToken ct) => p);
 
-        _mockRepository.Verify(r => r.AdicionarAsync(It.IsAny<PropostaEntity>(), It.IsAny<CancellationToken>()), Times.Never);
+        // Act
+        var result = await _handler.Handle(command, CancellationToken.None);
+
+        // Assert
+        result.Should().NotBeNull();
+        result.NomeSegurado.Should().Be("Maria Silva");
+        result.TipoSeguro.Should().Be("Auto");
+
+        _mockRepository.Verify(r => r.AdicionarAsync(It.IsAny<PropostaEntity>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
 }

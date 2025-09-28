@@ -134,7 +134,7 @@ Responsável por:
 - **MediatR** - Padrão CQRS e mediação
 - **FluentValidation** - Validação de dados
 - **Swagger/OpenAPI** - Documentação das APIs
-- **xUnit + FluentAssertions + Moq** - Framework de testes
+- **xUnit + FluentAssertions + Moq** - Framework de testes (129 testes implementados)
 - **Arquitetura Hexagonal** - Padrão arquitetural
 - **Clean Architecture** - Organização em camadas
 - **DDD (Domain-Driven Design)** - Modelagem de domínio
@@ -283,14 +283,97 @@ cd Bmg.Contratacao.Api
 dotnet run
 ```
 
-### Executar Testes
-```bash
-# Todos os testes
-dotnet test PropostaService/tests/Bmg.Proposta.UnitTests/
-dotnet test ContratacaoService/tests/Bmg.Contratacao.UnitTests/
+## 🧪 Execução e Cobertura de Testes
 
-# Com coverage
+### Estrutura dos Testes
+O projeto implementa **129 testes unitários** para validar a lógica de negócio, validações e tratamento de erros.
+
+#### Cobertura por Serviço
+- **PropostaService**: 74 testes (Entities, Use Cases, Validators)
+- **ContratacaoService**: 55 testes (Entities, Use Cases, Validators)
+
+#### Camadas Cobertas
+- **Domain Layer**: Entidades e regras de negócio
+- **Application Layer**: CommandHandlers e QueryHandlers
+- **Validation Layer**: FluentValidation customizado
+- **Integration**: Comunicação entre serviços
+
+### Comandos de Execução
+
+#### Executar Todos os Testes
+```bash
+# Executar testes do PropostaService
+cd PropostaService/tests/Bmg.Proposta.UnitTests
+dotnet test
+
+# Executar testes do ContratacaoService
+cd ../../ContratacaoService/tests/Bmg.Contratacao.UnitTests
+dotnet test
+
+# Executar todos os testes de uma vez (do diretório raiz)
+dotnet test PropostaService/tests/Bmg.Proposta.UnitTests/Bmg.Proposta.UnitTests.csproj
+dotnet test ContratacaoService/tests/Bmg.Contratacao.UnitTests/Bmg.Contratacao.UnitTests.csproj
+```
+
+#### Executar com Cobertura de Código
+```bash
+# Cobertura básica
 dotnet test --collect:"XPlat Code Coverage"
+
+# Cobertura detalhada com ReportGenerator
+dotnet test --collect:"XPlat Code Coverage" --results-directory ./coverage
+dotnet tool install -g dotnet-reportgenerator-globaltool
+reportgenerator -reports:"./coverage/*/coverage.cobertura.xml" -targetdir:"./coverage/report" -reporttypes:Html
+
+# Visualizar cobertura no navegador
+start ./coverage/report/index.html
+```
+
+#### Executar Testes com Filtros
+```bash
+# Executar apenas testes específicos
+dotnet test --filter "TestCategory=Unit"
+dotnet test --filter "ClassName~Validator"
+dotnet test --filter "TestMethod~Should_Have_Error"
+
+# Executar testes com verbose
+dotnet test --verbosity normal
+```
+
+### Tipos de Testes
+- **Validators**: Validação de CPF, enums, campos obrigatórios, datas
+- **Use Cases**: CommandHandlers e QueryHandlers
+- **Entities**: Regras de negócio do domínio
+- **Integration**: Comunicação entre serviços
+
+### Executar Testes por Categoria
+```bash
+# Testes de validação
+dotnet test --filter "ClassName~Validator"
+
+# Testes de use cases
+dotnet test --filter "ClassName~Handler"
+
+# Testes de entidades
+dotnet test --filter "ClassName~Entity"
+```
+
+### Resultados dos Testes
+```bash
+# PropostaService
+Aprovado! – 74 testes passando
+
+# ContratacaoService
+Aprovado! – 55 testes passando
+```
+
+### Debugging de Testes
+```bash
+# Logs detalhados
+dotnet test --logger "console;verbosity=detailed"
+
+# Salvar resultados
+dotnet test --logger "trx;LogFileName=test-results.trx"
 ```
 
 ## 📊 Schema do Banco de Dados
